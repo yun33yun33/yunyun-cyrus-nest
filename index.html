@@ -1,9 +1,9 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>芸芸和镜一的小窝</title>
+！DOCTYPE html&gt;
+HTML 语言=“zh-CN”&gt;
+<头>
+元 字符集=“UTF-8”&gt;
+元 名称=“视口” 内容=width=设备宽度，初始比例=1，最大比例=1，用户可缩放=否&gt;
+标题&gt;芸芸和镜一的小窝
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -14,43 +14,40 @@
   }
   .app { max-width: 520px; margin: 0 auto; min-height: 100vh; background: #fff; position: relative; padding-bottom: 90px; }
 
-  /* 封面区 */
   .cover-wrap { position: relative; height: 210px; background: linear-gradient(135deg,#c9d6e8,#e8d5d0); overflow: hidden; cursor: pointer; }
   .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .cover-tip { position: absolute; right: 12px; bottom: 12px; background: rgba(0,0,0,.35); color:#fff; font-size:12px; padding:4px 8px; border-radius: 12px; }
+.盖子尖端 { 位置:绝对的;正确的: 12像素; 底部: 12像素; 背景: 红绿蓝alpha(0,0,0,.35); 颜色：#fff；字体大小:12像素; 填充:4.像素 8.像素; 边界半径: 12像素; }
 
-  .profile-row { display: flex; align-items: flex-end; padding: 0 16px; margin-top: -36px; position: relative; z-index: 2; }
-  .avatar-wrap { width: 76px; height: 76px; border-radius: 8px; overflow: hidden; border: 3px solid #fff; background:#ddd; box-shadow: 0 1px 4px rgba(0,0,0,.12); cursor: pointer; }
-  .avatar-wrap img { width:100%; height:100%; object-fit: cover; display:block; }
-  .profile-info { margin-left: 12px; padding-bottom: 8px; }
-  .profile-name { font-size: 18px; font-weight: 600; }
-  .profile-sub { font-size: 12px; color: #888; margin-top: 2px; }
+  .轮廓行 { 显示: 弯曲; 对齐项目: 弯曲端; 填充: 0 16像素; 边际顶部: -36像素; 位置: 相对的; z轴索引: 2.; }
+  .化身包装 { 宽度: 76像素; 高度: 76像素; 边界半径: 8.像素; 溢出: 隐藏的; 边界: 3.像素 固体#fff；背景：#ddd；盒子阴影: 0 1.像素 4.像素 红绿蓝alpha(0,0,0,.12); 光标: 指针; }
+  .化身包装 图像 { 宽度:100%; 高度:100%; 物体拟合: 覆盖; 显示:块; }
+  .个人资料信息 { 剩余边距: 12像素; 底部内边距: 8.像素; }
+  .配置文件名称 { 字体大小: 18像素; 字体加粗: 600; }
+  .配置文件子 { 字体大小: 12像素; 颜色: #888;边际顶部: 2.像素; }
 
-  .top-actions { display:flex; justify-content:flex-end; padding: 8px 16px 4px; gap: 10px; }
-  .btn-ghost { background:#f2f2f2; border:none; border-radius:16px; padding:7px 12px; font-size:13px; color:#333; }
-  .btn-ghost:active { background:#e5e5e5; }
+  .顶级动作 { 显示:弯曲; 证明内容的合理性:弯曲端; 填充: 8.像素 16像素 4.像素; 差距: 10像素; }
+.btn幽灵 { 背景：#f2f2f2；边界:无;边界半径:16像素; 填充:7.像素 12像素; 字体大小:13像素; 颜色:#333;}
+  .btn幽灵:活跃 { 背景#e5e5e5；}
 
-  /* 发布框 */
-  .composer { margin: 10px 16px; border:1px solid #eee; border-radius:12px; padding:10px; background:#fafafa; }
-  .composer-top { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
-  .id-switch { display:flex; background:#eee; border-radius:16px; padding:2px; }
-  .id-switch button { border:none; background:transparent; padding:5px 10px; border-radius:14px; font-size:12px; color:#555; }
-  .id-switch button.active { background:#fff; color:#111; font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.1); }
-  .composer textarea { width:100%; border:none; outline:none; background:transparent; resize:none; font-size:15px; line-height:1.5; min-height:60px; font-family:inherit; }
-  .composer-bottom { display:flex; justify-content:space-between; align-items:center; margin-top:6px; }
-  .file-btn { display:inline-flex; align-items:center; gap:4px; background:#fff; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px; color:#333; }
-  .file-btn input { display:none; }
-  .publish-btn { background:#07c160; color:#fff; border:none; border-radius:8px; padding:7px 16px; font-size:14px; font-weight:600; }
-  .publish-btn:disabled { opacity:.5; }
+  .作曲家 { 边距: 10像素 16像素; 边界:1.像素 固体#eee；边界半径:12像素; 填充:10像素; 背景#fafafa；}
+  .作曲家top { 显示:弯曲; 对齐项目:中心; 差距:8.像素; 底部边距:8.像素; }
+  .id开关 { 显示:弯曲; 背景：#eee；边界半径:16像素; 填充:2.像素; }
+  .id开关 按钮 { 边界:无; 背景:透明的; 填充:5.像素 10像素; 边界半径:14像素; 字体大小:12像素; 颜色:#555;}
+  .id开关 按钮.活跃 { 背景：#fff；颜色:#111;字体加粗:600; 盒子阴影:0 1.像素 2.像素 红绿蓝alpha(0,0,0,1.); }
+  .作曲家 文本区域 { 宽度:100%; 边界:无; 大纲:无; 背景:透明的; 调整大小:无; 字体大小:15像素; 线高度:1.5; 最小高度:60像素; 字体系列:继承; }
+.作曲家底部 { 显示:弯曲;证明内容的合理性:空间之间; 对齐项目:中心; 边际顶部:6.像素; }
+  .文件btn { 显示:内联柔性; 对齐项目:中心; 差距:4.像素; 背景：#fff；边界:1.像素 固体#ddd；边界半径:8.像素; 填充:6.像素 10像素; 字体大小:13像素; 颜色:#333;}
+  .文件btn 输入 { 显示:无; }
+  .发布btn { 背景：#07c160；颜色：#fff；边界:无; 边界半径:8.像素; 填充:7.像素 16像素; 字体大小:14像素; 字体加粗:600; }
+  .发布btn:残疾的 { 不透明度:5.; }
 
-  .preview-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
-  .preview-item { position:relative; width:64px; height:64px; border-radius:8px; overflow:hidden; background:#eee; }
-  .preview-item img { width:100%; height:100%; object-fit:cover; }
-  .preview-item span { position:absolute; top:2px; right:2px; background:rgba(0,0,0,.55); color:#fff; width:18px; height:18px; border-radius:50%; font-size:12px; line-height:18px; text-align:center; }
+  .预览行 { 显示:弯曲; 差距:6.像素; 柔性包装:包裹; 边际顶部:8.像素; }
+  .预览项目 { 位置:相对的; 宽度:64像素; 高度:64像素; 边界半径:8.像素; 溢出:隐藏的; 背景：#eee；}
+  .预览项目 图像 { 宽度:100%; 高度:100%; 物体拟合:覆盖; }
+.预览项目 跨度；跨越；持续时间；（桥或拱的）墩距；跨距； 包括（广大地区） { 位置:绝对的;顶部:2.像素; 正确的:2.像素; 背景:红绿蓝alpha(0,0,0,.55); 颜色：#fff；宽度:18像素; 高度:18像素; 边界半径:50%; 字体大小:12像素; 线高度:18像素; 文本对齐:中心; }
 
-  /* 时间线 */
-  .feed { padding: 6px 0 20px; }
-  .post { display:flex; padding: 14px 16px; border-top: 1px solid #f0f0f0; }
+  .喂养 { 填充: 6.像素 0 20像素; }
+  .帖子 { 显示:弯曲; 填充: 14像素 16像素; 上边框: 1.像素 固体#f0f0f0；}
   .post-avatar { width:42px; height:42px; border-radius:6px; overflow:hidden; background:#ddd; flex-shrink:0; }
   .post-avatar img { width:100%; height:100%; object-fit:cover; display:block; }
   .post-main { flex:1; margin-left:10px; min-width:0; }
@@ -67,7 +64,6 @@
 
   .empty { text-align:center; color:#aaa; font-size:14px; padding:40px 0; }
 
-  /* 设置弹层 */
   .modal-mask { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:flex-end; justify-content:center; z-index:100; }
   .modal-mask.show { display:flex; }
   .modal { width:100%; max-width:520px; background:#fff; border-radius:16px 16px 0 0; padding:16px; max-height:88vh; overflow:auto; }
@@ -139,7 +135,6 @@
   <div class="feed" id="feed"></div>
 </div>
 
-<!-- 设置弹层 -->
 <div class="modal-mask" id="settingsMask">
   <div class="modal">
     <h3>小窝设置</h3>
@@ -172,7 +167,6 @@
   </div>
 </div>
 
-<!-- PIN 锁屏 -->
 <div class="pin-mask" id="pinMask">
   <h2>芸芸和镜一的小窝</h2>
   <p>输入 PIN 打开</p>
@@ -190,7 +184,6 @@
 
   const LS_SETTINGS = "nest_settings_v1";
   const LS_SESSION_PIN = "nest_pin_ok";
-  const LS_DEFAULT_AVATAR = "nest_avatar_default";
 
   const defaultSettings = {
     title: "芸芸和镜一的小窝",
@@ -266,7 +259,6 @@
     }
   }
 
-  // ===== 图片上传 =====
   async function uploadImage(file) {
     const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
     const path = `posts/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
@@ -279,7 +271,6 @@
     return data.publicUrl;
   }
 
-  // ===== 发布 =====
   async function publishPost() {
     const btn = document.getElementById("publishBtn");
     const text = document.getElementById("postText").value.trim();
@@ -298,7 +289,6 @@
       }
 
       if (editingPost) {
-        // 编辑模式：保留旧图 + 新增图？简化：编辑只改文字与新增图（如果有）
         const oldUrls = Array.isArray(editingPost.image_urls) ? editingPost.image_urls : [];
         const finalUrls = pendingFiles.length ? imageUrls : oldUrls;
         const { error } = await supabaseClient.from("posts").update({
@@ -333,7 +323,6 @@
     }
   }
 
-  // ===== 读取动态 =====
   async function loadPosts() {
     const feed = document.getElementById("feed");
     feed.innerHTML = '<div class="empty">加载中...</div>';
@@ -374,7 +363,6 @@
           <div class="post-main">
             <div class="post-head">
               <div class="post-name">${esc(p.author_name || nameFor(p.author))}</div>
-              <button class="post-menu" data-menu="${p.id}">⋯</button>
             </div>
             <div class="post-content">${esc(p.content)}</div>
             ${imgHtml}
@@ -392,7 +380,6 @@
     }).join("");
   }
 
-  // ===== 事件：身份切换 =====
   document.getElementById("idSwitch").addEventListener("click", e => {
     const btn = e.target.closest("button");
     if (!btn) return;
@@ -400,7 +387,6 @@
     document.querySelectorAll("#idSwitch button").forEach(b => b.classList.toggle("active", b === btn));
   });
 
-  // ===== 事件：选图预览 =====
   document.getElementById("postImagesInput").addEventListener("change", e => {
     const files = Array.from(e.target.files || []);
     pendingFiles = pendingFiles.concat(files);
@@ -428,10 +414,8 @@
     }
   });
 
-  // ===== 事件：发布 =====
   document.getElementById("publishBtn").addEventListener("click", publishPost);
 
-  // ===== 事件：动态操作（编辑/置顶/删除） =====
   document.getElementById("feed").addEventListener("click", async e => {
     const editId = e.target.dataset.edit;
     const pinId = e.target.dataset.pin;
@@ -470,7 +454,6 @@
     }
   });
 
-  // ===== 设置弹层 =====
   document.getElementById("openSettings").addEventListener("click", () => {
     document.getElementById("setTitle").value = settings.title;
     document.getElementById("setYunName").value = settings.yunName;
@@ -499,12 +482,10 @@
     renderProfile();
     document.getElementById("settingsMask").classList.remove("show");
     toast("已保存");
-    // 更新发布身份按钮文字
     document.querySelector('#idSwitch button[data-id="yunyun"]').textContent = settings.yunName;
     document.querySelector('#idSwitch button[data-id="cyrus"]').textContent = settings.cyrusName;
   });
 
-  // ===== 换封面 / 头像（存在设置里，上传到 Storage） =====
   document.getElementById("coverWrap").addEventListener("click", () => document.getElementById("coverInput").click());
   document.getElementById("avatarWrap").addEventListener("click", () => document.getElementById("avatarInput").click());
 
@@ -528,7 +509,6 @@
     try {
       toast("上传头像中...");
       const url = await uploadImage(f);
-      // 当前默认展示芸芸头像；镜一/芸芸头像在设置里也可考虑，这里简化：上传即设为当前选中身份头像
       if (currentAuthor === "cyrus") settings.cyrusAvatar = url;
       else settings.yunAvatar = url;
       saveSettings();
@@ -538,7 +518,6 @@
     e.target.value = "";
   });
 
-  // ===== PIN 锁 =====
   function checkPin() {
     if (!settings.pinEnabled || !settings.pin) return true;
     if (sessionStorage.getItem(LS_SESSION_PIN) === "1") return true;
@@ -558,11 +537,24 @@
     }
   });
 
-  // ===== 刷新 =====
   document.getElementById("refreshBtn").addEventListener("click", loadPosts);
 
-  // ===== 初始化 =====
   async function init() {
+    // 读取链接参数（AI 发来的链接）
+    const params = new URLSearchParams(location.search);
+    const urlAuthor = params.get("author");
+    const urlText = params.get("text");
+    if (urlAuthor === "cyrus" || urlAuthor === "yunyun") {
+      currentAuthor = urlAuthor;
+      document.querySelectorAll("#idSwitch button").forEach(b => {
+        b.classList.toggle("active", b.dataset.id === urlAuthor);
+      });
+    }
+    if (urlText) {
+      document.getElementById("postText").value = urlText;
+      toast("已填入内容，确认后点发表");
+    }
+
     renderProfile();
     document.querySelector('#idSwitch button[data-id="yunyun"]').textContent = settings.yunName;
     document.querySelector('#idSwitch button[data-id="cyrus"]').textContent = settings.cyrusName;
@@ -576,4 +568,3 @@
   }
 </script>
 </body>
-</html>
