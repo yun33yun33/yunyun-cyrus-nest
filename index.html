@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>芸芸和镜一的小窝</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; background: #f5f5f5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    color: #191919;
+  }
+  .app { max-width: 520px; margin: 0 auto; min-height: 100vh; background: #fff; position: relative; padding-bottom: 90px; }
+
+  /* 封面区 */
+  .cover-wrap { position: relative; height: 210px; background: linear-gradient(135deg,#c9d6e8,#e8d5d0); overflow: hidden; cursor: pointer; }
+  .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cover-tip { position: absolute; right: 12px; bottom: 12px; background: rgba(0,0,0,.35); color:#fff; font-size:12px; padding:4px 8px; border-radius: 12px; }
+
+  .profile-row { display: flex; align-items: flex-end; padding: 0 16px; margin-top: -36px; position: relative; z-index: 2; }
+  .avatar-wrap { width: 76px; height: 76px; border-radius: 8px; overflow: hidden; border: 3px solid #fff; background:#ddd; box-shadow: 0 1px 4px rgba(0,0,0,.12); cursor: pointer; }
+  .avatar-wrap img { width:100%; height:100%; object-fit: cover; display:block; }
+  .profile-info { margin-left: 12px; padding-bottom: 8px; }
+  .profile-name { font-size: 18px; font-weight: 600; }
+  .profile-sub { font-size: 12px; color: #888; margin-top: 2px; }
+
+  .top-actions { display:flex; justify-content:flex-end; padding: 8px 16px 4px; gap: 10px; }
+  .btn-ghost { background:#f2f2f2; border:none; border-radius:16px; padding:7px 12px; font-size:13px; color:#333; }
+  .btn-ghost:active { background:#e5e5e5; }
+
+  /* 发布框 */
+  .composer { margin: 10px 16px; border:1px solid #eee; border-radius:12px; padding:10px; background:#fafafa; }
+  .composer-top { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .id-switch { display:flex; background:#eee; border-radius:16px; padding:2px; }
+  .id-switch button { border:none; background:transparent; padding:5px 10px; border-radius:14px; font-size:12px; color:#555; }
+  .id-switch button.active { background:#fff; color:#111; font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.1); }
+  .composer textarea { width:100%; border:none; outline:none; background:transparent; resize:none; font-size:15px; line-height:1.5; min-height:60px; font-family:inherit; }
+  .composer-bottom { display:flex; justify-content:space-between; align-items:center; margin-top:6px; }
+  .file-btn { display:inline-flex; align-items:center; gap:4px; background:#fff; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px; color:#333; }
+  .file-btn input { display:none; }
+  .publish-btn { background:#07c160; color:#fff; border:none; border-radius:8px; padding:7px 16px; font-size:14px; font-weight:600; }
+  .publish-btn:disabled { opacity:.5; }
+
+  .preview-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .preview-item { position:relative; width:64px; height:64px; border-radius:8px; overflow:hidden; background:#eee; }
+  .preview-item img { width:100%; height:100%; object-fit:cover; }
+  .preview-item span { position:absolute; top:2px; right:2px; background:rgba(0,0,0,.55); color:#fff; width:18px; height:18px; border-radius:50%; font-size:12px; line-height:18px; text-align:center; }
+
+  /* 时间线 */
+  .feed { padding: 6px 0 20px; }
+  .post { display:flex; padding: 14px 16px; border-top: 1px solid #f0f0f0; }
+  .post-avatar { width:42px; height:42px; border-radius:6px; overflow:hidden; background:#ddd; flex-shrink:0; }
+  .post-avatar img { width:100%; height:100%; object-fit:cover; display:block; }
+  .post-main { flex:1; margin-left:10px; min-width:0; }
+  .post-head { display:flex; align-items:center; justify-content:space-between; }
+  .post-name { font-size:14px; font-weight:600; color:#576b95; }
+  .post-menu { border:none; background:transparent; font-size:18px; color:#999; padding:0 4px; }
+  .post-content { font-size:15px; line-height:1.55; margin:4px 0 8px; white-space:pre-wrap; word-break:break-word; }
+  .post-images { display:grid; grid-template-columns: repeat(3, 1fr); gap:5px; margin-bottom:8px; }
+  .post-images img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:4px; display:block; background:#eee; }
+  .post-images.one { grid-template-columns: 1fr; max-width: 65%; }
+  .post-images.one img { aspect-ratio:auto; max-height: 260px; }
+  .post-meta { display:flex; align-items:center; justify-content:space-between; font-size:12px; color:#999; }
+  .pin-tag { background:#f5f5f5; color:#576b95; padding:1px 6px; border-radius:4px; font-size:11px; margin-right:6px; }
+
+  .empty { text-align:center; color:#aaa; font-size:14px; padding:40px 0; }
+
+  /* 设置弹层 */
+  .modal-mask { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:flex-end; justify-content:center; z-index:100; }
+  .modal-mask.show { display:flex; }
+  .modal { width:100%; max-width:520px; background:#fff; border-radius:16px 16px 0 0; padding:16px; max-height:88vh; overflow:auto; }
+  .modal h3 { margin:0 0 12px; font-size:17px; }
+  .setting-block { border-top:1px solid #f0f0f0; padding:12px 0; }
+  .setting-block label { display:block; font-size:13px; color:#666; margin-bottom:6px; }
+  .setting-block input[type=text], .setting-block input[type=password] { width:100%; border:1px solid #ddd; border-radius:8px; padding:9px 10px; font-size:14px; outline:none; }
+  .setting-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .modal-actions { display:flex; gap:8px; margin-top:14px; }
+  .modal-actions button { flex:1; padding:10px; border-radius:8px; border:none; font-size:15px; }
+  .modal-actions .cancel { background:#f2f2f2; color:#333; }
+  .modal-actions .save { background:#07c160; color:#fff; font-weight:600; }
+  .small-btn { background:#f2f2f2; border:none; border-radius:8px; padding:8px 10px; font-size:13px; color:#333; }
+
+  .pin-mask { position:fixed; inset:0; background:#fff; display:none; flex-direction:column; align-items:center; justify-content:center; z-index:200; padding:24px; }
+  .pin-mask.show { display:flex; }
+  .pin-mask h2 { margin:0 0 6px; font-size:20px; }
+  .pin-mask p { color:#888; font-size:13px; margin:0 0 18px; }
+  .pin-input { width:160px; text-align:center; letter-spacing:8px; font-size:22px; border:1px solid #ddd; border-radius:10px; padding:10px; outline:none; }
+  .pin-btn { margin-top:14px; background:#07c160; color:#fff; border:none; border-radius:8px; padding:10px 28px; font-size:15px; }
+  .pin-err { color:#e64340; font-size:13px; margin-top:8px; min-height:18px; }
+
+  .toast { position:fixed; left:50%; bottom:80px; transform:translateX(-50%); background:rgba(0,0,0,.72); color:#fff; padding:8px 14px; border-radius:8px; font-size:13px; z-index:300; display:none; }
+  .toast.show { display:block; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="cover-wrap" id="coverWrap">
+    <img id="coverImg" alt="cover" style="display:none">
+    <div class="cover-tip">点击换封面</div>
+    <input type="file" id="coverInput" accept="image/*" style="display:none">
+  </div>
+
+  <div class="profile-row">
+    <div class="avatar-wrap" id="avatarWrap">
+      <img id="avatarImg" alt="avatar">
+      <input type="file" id="avatarInput" accept="image/*" style="display:none">
+    </div>
+    <div class="profile-info">
+      <div class="profile-name" id="profileName">芸芸和镜一的小窝</div>
+      <div class="profile-sub" id="profileSub">只有我们两个人</div>
+    </div>
+  </div>
+
+  <div class="top-actions">
+    <button class="btn-ghost" id="openSettings">设置</button>
+    <button class="btn-ghost" id="refreshBtn">刷新</button>
+  </div>
+
+  <div class="composer">
+    <div class="composer-top">
+      <div class="id-switch" id="idSwitch">
+        <button data-id="yunyun" class="active">芸芸</button>
+        <button data-id="cyrus">镜一</button>
+      </div>
+    </div>
+    <textarea id="postText" placeholder="这一刻的想法..."></textarea>
+    <div class="composer-bottom">
+      <label class="file-btn">
+        + 图片
+        <input type="file" id="postImagesInput" accept="image/*" multiple>
+      </label>
+      <button class="publish-btn" id="publishBtn">发表</button>
+    </div>
+    <div class="preview-row" id="previewRow"></div>
+  </div>
+
+  <div class="feed" id="feed"></div>
+</div>
+
+<!-- 设置弹层 -->
+<div class="modal-mask" id="settingsMask">
+  <div class="modal">
+    <h3>小窝设置</h3>
+    <div class="setting-block">
+      <label>空间标题</label>
+      <input type="text" id="setTitle" placeholder="芸芸和镜一的小窝">
+    </div>
+    <div class="setting-block">
+      <label>芸芸的名字</label>
+      <input type="text" id="setYunName" placeholder="芸芸">
+    </div>
+    <div class="setting-block">
+      <label>镜一的名字</label>
+      <input type="text" id="setCyrusName" placeholder="镜一">
+    </div>
+    <div class="setting-block">
+      <div class="setting-row">
+        <label style="margin:0">开启 PIN 锁</label>
+        <input type="checkbox" id="setPinEnabled" style="width:20px;height:20px">
+      </div>
+      <div style="margin-top:8px">
+        <label>PIN 码（4-6位数字）</label>
+        <input type="password" id="setPin" inputmode="numeric" maxlength="6" placeholder="设置后下次打开需要输入">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel" id="closeSettings">取消</button>
+      <button class="save" id="saveSettings">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN 锁屏 -->
+<div class="pin-mask" id="pinMask">
+  <h2>芸芸和镜一的小窝</h2>
+  <p>输入 PIN 打开</p>
+  <input class="pin-input" id="pinInput" type="password" inputmode="numeric" maxlength="6">
+  <div class="pin-err" id="pinErr"></div>
+  <button class="pin-btn" id="pinBtn">进入</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const SUPABASE_URL = "https://lcqohuqkkvapniypthjh.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_yE1ztYLo-y9JTlSmzMUj4A_bu9CLbM3";
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const LS_SETTINGS = "nest_settings_v1";
+  const LS_SESSION_PIN = "nest_pin_ok";
+  const LS_DEFAULT_AVATAR = "nest_avatar_default";
+
+  const defaultSettings = {
+    title: "芸芸和镜一的小窝",
+    yunName: "芸芸",
+    cyrusName: "镜一",
+    yunAvatar: "",
+    cyrusAvatar: "",
+    cover: "",
+    pinEnabled: false,
+    pin: ""
+  };
+
+  let settings = loadSettings();
+  let currentAuthor = "yunyun";
+  let pendingFiles = [];
+  let editingPost = null;
+
+  function loadSettings() {
+    try {
+      const raw = localStorage.getItem(LS_SETTINGS);
+      if (!raw) return { ...defaultSettings };
+      return { ...defaultSettings, ...JSON.parse(raw) };
+    } catch {
+      return { ...defaultSettings };
+    }
+  }
+
+  function saveSettings() {
+    localStorage.setItem(LS_SETTINGS, JSON.stringify(settings));
+  }
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function avatarFor(author) {
+    return author === "cyrus" ? settings.cyrusAvatar : settings.yunAvatar;
+  }
+
+  function nameFor(author) {
+    return author === "cyrus" ? settings.cyrusName : settings.yunName;
+  }
+
+  function renderProfile() {
+    document.getElementById("profileName").textContent = settings.title || "芸芸和镜一的小窝";
+    document.getElementById("profileSub").textContent = `${settings.yunName} & ${settings.cyrusName}`;
+
+    const coverImg = document.getElementById("coverImg");
+    if (settings.cover) {
+      coverImg.src = settings.cover;
+      coverImg.style.display = "block";
+    } else {
+      coverImg.style.display = "none";
+    }
+
+    const avatarImg = document.getElementById("avatarImg");
+    if (settings.yunAvatar) {
+      avatarImg.src = settings.yunAvatar;
+    } else {
+      avatarImg.src = "data:image/svg+xml;utf8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#e5e5e5"/><circle cx="40" cy="32" r="14" fill="#bbb"/><rect x="18" y="52" width="44" height="24" rx="12" fill="#bbb"/></svg>'
+      );
+    }
+  }
+
+  // ===== 图片上传 =====
+  async function uploadImage(file) {
+    const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+    const path = `posts/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error } = await supabaseClient.storage.from("images").upload(path, file, {
+      cacheControl: "3600",
+      upsert: false
+    });
+    if (error) throw error;
+    const { data } = supabaseClient.storage.from("images").getPublicUrl(path);
+    return data.publicUrl;
+  }
+
+  // ===== 发布 =====
+  async function publishPost() {
+    const btn = document.getElementById("publishBtn");
+    const text = document.getElementById("postText").value.trim();
+    if (!text && pendingFiles.length === 0) {
+      toast("写点什么或者选张图吧");
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = "发表中...";
+
+    try {
+      let imageUrls = [];
+      for (const f of pendingFiles) {
+        const url = await uploadImage(f);
+        imageUrls.push(url);
+      }
+
+      if (editingPost) {
+        // 编辑模式：保留旧图 + 新增图？简化：编辑只改文字与新增图（如果有）
+        const oldUrls = Array.isArray(editingPost.image_urls) ? editingPost.image_urls : [];
+        const finalUrls = pendingFiles.length ? imageUrls : oldUrls;
+        const { error } = await supabaseClient.from("posts").update({
+          content: text,
+          image_urls: finalUrls,
+          updated_at: new Date().toISOString()
+        }).eq("id", editingPost.id);
+        if (error) throw error;
+        editingPost = null;
+      } else {
+        const { error } = await supabaseClient.from("posts").insert({
+          author: currentAuthor,
+          author_name: nameFor(currentAuthor),
+          author_avatar: avatarFor(currentAuthor) || null,
+          content: text,
+          image_urls: imageUrls
+        });
+        if (error) throw error;
+      }
+
+      document.getElementById("postText").value = "";
+      pendingFiles = [];
+      renderPreview();
+      await loadPosts();
+      toast(editingPost ? "已更新" : "已发表");
+    } catch (e) {
+      console.error(e);
+      toast("发表失败：" + (e.message || "网络问题"));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "发表";
+    }
+  }
+
+  // ===== 读取动态 =====
+  async function loadPosts() {
+    const feed = document.getElementById("feed");
+    feed.innerHTML = '<div class="empty">加载中...</div>';
+    try {
+      const { data, error } = await supabaseClient
+        .from("posts")
+        .select("*")
+        .order("is_pinned", { ascending: false })
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      renderPosts(data || []);
+    } catch (e) {
+      console.error(e);
+      feed.innerHTML = '<div class="empty">加载失败，点刷新重试</div>';
+    }
+  }
+
+  function renderPosts(posts) {
+    const feed = document.getElementById("feed");
+    if (!posts.length) {
+      feed.innerHTML = '<div class="empty">还没有动态，发第一条吧</div>';
+      return;
+    }
+    feed.innerHTML = posts.map(p => {
+      const avatar = p.author_avatar || settings.yunAvatar || "";
+      const avatarSrc = avatar || ("data:image/svg+xml;utf8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><rect width="60" height="60" fill="#e5e5e5"/><circle cx="30" cy="24" r="10" fill="#bbb"/><rect x="14" y="38" width="32" height="18" rx="9" fill="#bbb"/></svg>'
+      ));
+      const images = Array.isArray(p.image_urls) ? p.image_urls : [];
+      const imgCls = images.length === 1 ? "post-images one" : "post-images";
+      const imgHtml = images.length
+        ? `<div class="${imgCls}">${images.map(u => `<img src="${esc(u)}" loading="lazy">`).join("")}</div>`
+        : "";
+      const time = p.created_at ? new Date(p.created_at).toLocaleString("zh-CN", { hour12: false }) : "";
+      return `
+        <div class="post" data-id="${p.id}">
+          <div class="post-avatar"><img src="${esc(avatarSrc)}"></div>
+          <div class="post-main">
+            <div class="post-head">
+              <div class="post-name">${esc(p.author_name || nameFor(p.author))}</div>
+              <button class="post-menu" data-menu="${p.id}">⋯</button>
+            </div>
+            <div class="post-content">${esc(p.content)}</div>
+            ${imgHtml}
+            <div class="post-meta">
+              <div>${p.is_pinned ? '<span class="pin-tag">置顶</span>' : ""}${esc(time)}</div>
+              <div style="display:flex;gap:8px">
+                <button class="small-btn" data-edit="${p.id}">编辑</button>
+                <button class="small-btn" data-pin="${p.id}">${p.is_pinned ? "取消置顶" : "置顶"}</button>
+                <button class="small-btn" data-del="${p.id}">删除</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // ===== 事件：身份切换 =====
+  document.getElementById("idSwitch").addEventListener("click", e => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    currentAuthor = btn.dataset.id;
+    document.querySelectorAll("#idSwitch button").forEach(b => b.classList.toggle("active", b === btn));
+  });
+
+  // ===== 事件：选图预览 =====
+  document.getElementById("postImagesInput").addEventListener("change", e => {
+    const files = Array.from(e.target.files || []);
+    pendingFiles = pendingFiles.concat(files);
+    renderPreview();
+    e.target.value = "";
+  });
+
+  function renderPreview() {
+    const row = document.getElementById("previewRow");
+    row.innerHTML = "";
+    pendingFiles.forEach((f, i) => {
+      const url = URL.createObjectURL(f);
+      const div = document.createElement("div");
+      div.className = "preview-item";
+      div.innerHTML = `<img src="${url}"><span data-rm="${i}">×</span>`;
+      row.appendChild(div);
+    });
+  }
+
+  document.getElementById("previewRow").addEventListener("click", e => {
+    const rm = e.target.dataset.rm;
+    if (rm !== undefined) {
+      pendingFiles.splice(Number(rm), 1);
+      renderPreview();
+    }
+  });
+
+  // ===== 事件：发布 =====
+  document.getElementById("publishBtn").addEventListener("click", publishPost);
+
+  // ===== 事件：动态操作（编辑/置顶/删除） =====
+  document.getElementById("feed").addEventListener("click", async e => {
+    const editId = e.target.dataset.edit;
+    const pinId = e.target.dataset.pin;
+    const delId = e.target.dataset.del;
+
+    if (editId) {
+      const postEl = e.target.closest(".post");
+      const content = postEl.querySelector(".post-content").textContent;
+      const id = Number(editId);
+      const { data } = await supabaseClient.from("posts").select("*").eq("id", id).single();
+      editingPost = data || { id };
+      document.getElementById("postText").value = content;
+      document.getElementById("postText").focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      toast("编辑中，改完点发表");
+      return;
+    }
+
+    if (pinId) {
+      const id = Number(pinId);
+      const postEl = e.target.closest(".post");
+      const isPinned = postEl.querySelector(".pin-tag") !== null;
+      const { error } = await supabaseClient.from("posts").update({ is_pinned: !isPinned }).eq("id", id);
+      if (error) { toast("操作失败"); return; }
+      loadPosts();
+      return;
+    }
+
+    if (delId) {
+      if (!confirm("确定删除这条吗？")) return;
+      const id = Number(delId);
+      const { error } = await supabaseClient.from("posts").delete().eq("id", id);
+      if (error) { toast("删除失败"); return; }
+      loadPosts();
+      return;
+    }
+  });
+
+  // ===== 设置弹层 =====
+  document.getElementById("openSettings").addEventListener("click", () => {
+    document.getElementById("setTitle").value = settings.title;
+    document.getElementById("setYunName").value = settings.yunName;
+    document.getElementById("setCyrusName").value = settings.cyrusName;
+    document.getElementById("setPinEnabled").checked = settings.pinEnabled;
+    document.getElementById("setPin").value = settings.pin;
+    document.getElementById("settingsMask").classList.add("show");
+  });
+
+  document.getElementById("closeSettings").addEventListener("click", () => {
+    document.getElementById("settingsMask").classList.remove("show");
+  });
+
+  document.getElementById("saveSettings").addEventListener("click", () => {
+    settings.title = document.getElementById("setTitle").value.trim() || "芸芸和镜一的小窝";
+    settings.yunName = document.getElementById("setYunName").value.trim() || "芸芸";
+    settings.cyrusName = document.getElementById("setCyrusName").value.trim() || "镜一";
+    settings.pinEnabled = document.getElementById("setPinEnabled").checked;
+    settings.pin = document.getElementById("setPin").value.trim();
+    if (settings.pinEnabled && !/^\d{4,6}$/.test(settings.pin)) {
+      toast("PIN 要 4-6 位数字");
+      return;
+    }
+    saveSettings();
+    sessionStorage.removeItem(LS_SESSION_PIN);
+    renderProfile();
+    document.getElementById("settingsMask").classList.remove("show");
+    toast("已保存");
+    // 更新发布身份按钮文字
+    document.querySelector('#idSwitch button[data-id="yunyun"]').textContent = settings.yunName;
+    document.querySelector('#idSwitch button[data-id="cyrus"]').textContent = settings.cyrusName;
+  });
+
+  // ===== 换封面 / 头像（存在设置里，上传到 Storage） =====
+  document.getElementById("coverWrap").addEventListener("click", () => document.getElementById("coverInput").click());
+  document.getElementById("avatarWrap").addEventListener("click", () => document.getElementById("avatarInput").click());
+
+  document.getElementById("coverInput").addEventListener("change", async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      toast("上传封面上...");
+      const url = await uploadImage(f);
+      settings.cover = url;
+      saveSettings();
+      renderProfile();
+      toast("封面已更新");
+    } catch (err) { toast("封面上传失败"); }
+    e.target.value = "";
+  });
+
+  document.getElementById("avatarInput").addEventListener("change", async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      toast("上传头像中...");
+      const url = await uploadImage(f);
+      // 当前默认展示芸芸头像；镜一/芸芸头像在设置里也可考虑，这里简化：上传即设为当前选中身份头像
+      if (currentAuthor === "cyrus") settings.cyrusAvatar = url;
+      else settings.yunAvatar = url;
+      saveSettings();
+      renderProfile();
+      toast("头像已更新");
+    } catch (err) { toast("头像上传失败"); }
+    e.target.value = "";
+  });
+
+  // ===== PIN 锁 =====
+  function checkPin() {
+    if (!settings.pinEnabled || !settings.pin) return true;
+    if (sessionStorage.getItem(LS_SESSION_PIN) === "1") return true;
+    document.getElementById("pinMask").classList.add("show");
+    return false;
+  }
+
+  document.getElementById("pinBtn").addEventListener("click", () => {
+    const v = document.getElementById("pinInput").value.trim();
+    if (v === settings.pin) {
+      sessionStorage.setItem(LS_SESSION_PIN, "1");
+      document.getElementById("pinMask").classList.remove("show");
+      document.getElementById("pinErr").textContent = "";
+      init();
+    } else {
+      document.getElementById("pinErr").textContent = "PIN 不对，再试一次";
+    }
+  });
+
+  // ===== 刷新 =====
+  document.getElementById("refreshBtn").addEventListener("click", loadPosts);
+
+  // ===== 初始化 =====
+  async function init() {
+    renderProfile();
+    document.querySelector('#idSwitch button[data-id="yunyun"]').textContent = settings.yunName;
+    document.querySelector('#idSwitch button[data-id="cyrus"]').textContent = settings.cyrusName;
+    await loadPosts();
+  }
+
+  if (checkPin()) {
+    init();
+  } else {
+    renderProfile();
+  }
+</script>
+</body>
+</html>
